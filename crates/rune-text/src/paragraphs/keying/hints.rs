@@ -68,6 +68,7 @@ pub(in crate::paragraphs) struct LazyMeta {
     pub(in crate::paragraphs) element_features: Box<[([u8; 4], u16)]>,
     pub(in crate::paragraphs) mono_tab_columns: std::num::NonZeroU8,
     pub(in crate::paragraphs) wrap_anywhere: bool,
+    pub(in crate::paragraphs) wrap_trailing_spaces: bool,
     pub(in crate::paragraphs) byte_order: bool,
     pub(in crate::paragraphs) by_line: bool,
     pub(in crate::paragraphs) allow_fixed_wrap: bool,
@@ -167,6 +168,7 @@ impl Keyed {
                     && m.by_line == spec.by_line
                     && m.allow_fixed_wrap == allow_fixed_wrap
                     && m.wrap_anywhere == spec.wrap_anywhere
+                    && m.wrap_trailing_spaces == spec.wrap_trailing_spaces
                     && m.mono_tab_columns == spec.mono_tab_columns
                     && m.byte_order == spec.is_byte_order()
                     && m.redacted == spec.redacted
@@ -180,6 +182,7 @@ impl Keyed {
                     element_features: Box::from(spec.element_features),
                     mono_tab_columns: spec.mono_tab_columns,
                     wrap_anywhere: spec.wrap_anywhere,
+                    wrap_trailing_spaces: spec.wrap_trailing_spaces,
                     byte_order: spec.is_byte_order(),
                     by_line: spec.by_line,
                     allow_fixed_wrap,

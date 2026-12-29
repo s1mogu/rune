@@ -634,7 +634,7 @@ fn dir_by_paragraph_and_positioned_text_and_struct_sizes() {
 
     // Preserve core element/spec/tx size invariants.
     assert_eq!(std::mem::size_of::<El>(), 160);
-    assert_eq!(std::mem::size_of::<crate::el::TextSpec>(), 112);
+    assert_eq!(std::mem::size_of::<crate::el::TextSpec>(), 120);
     assert!(std::mem::size_of::<crate::Tx>() <= 400);
 }
 

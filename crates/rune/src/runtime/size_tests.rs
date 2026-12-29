@@ -31,7 +31,7 @@ fn elements_and_nodes_stay_small() {
         assert!(std::mem::size_of::<crate::el::Handlers>() <= 128, "Handlers must stay compact (<= 128 bytes)");
         assert!(std::mem::size_of::<crate::el::VisualCold>() <= 128, "VisualCold must stay compact (<= 128 bytes)");
         assert!(std::mem::size_of::<crate::el::ElCold>() <= 160, "ElCold must stay compact (<= 160 bytes)");
-        assert_eq!(std::mem::size_of::<crate::el::TextSpec>(), 112, "TextSpec must stay packed at 112 bytes");
+        assert_eq!(std::mem::size_of::<crate::el::TextSpec>(), 120, "TextSpec must stay packed at 120 bytes");
         assert!(std::mem::size_of::<super::paint::keep::PaintRec>() <= 64, "PaintRec must stay packed to <= 64 bytes");
     }
     assert!(el <= 160 && node <= 104, "El is {el} bytes and Node {node}");

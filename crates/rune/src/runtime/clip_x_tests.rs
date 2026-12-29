@@ -36,7 +36,7 @@ fn struct_sizes_cold_allocation_and_same_visual_for_clip_axes() {
         assert_eq!(std::mem::size_of::<El>(), 160);
         assert!(std::mem::size_of::<Node>() <= 104);
         assert_eq!(std::mem::size_of::<Visual>(), 32);
-        assert_eq!(std::mem::size_of::<TextSpec>(), 112);
+        assert_eq!(std::mem::size_of::<TextSpec>(), 120);
     }
     assert_eq!(std::mem::size_of::<Instance>(), 128);
 

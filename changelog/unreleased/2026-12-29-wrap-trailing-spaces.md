@@ -1,0 +1,1 @@
+- `El::wrap_trailing_spaces` opts a wrapping text element out of the CSS hanging-trailing-whitespace rule: trailing and hanging spaces move onto the next line instead of hanging past the line edge. Pair it with `El::wrap_anywhere` for prose editors (a notes app sets both) so overflowing spaces wrap like any other content; single-line IDE-style text keeps the CSS hanging default.

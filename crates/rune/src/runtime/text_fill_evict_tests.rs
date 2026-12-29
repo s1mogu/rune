@@ -106,7 +106,7 @@ fn auto_64kib_threshold_override_and_struct_sizes() {
     {
         assert_eq!(std::mem::size_of::<El>(), 160);
         assert!(std::mem::size_of::<Node>() <= 104);
-        assert_eq!(std::mem::size_of::<crate::el::TextSpec>(), 112);
+        assert_eq!(std::mem::size_of::<crate::el::TextSpec>(), 120);
         assert_eq!(std::mem::size_of::<crate::text::Paragraph>(), 64);
     }
 

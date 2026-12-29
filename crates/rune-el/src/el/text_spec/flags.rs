@@ -2,48 +2,52 @@ use super::Elide;
 
 /// Packed internal booleans and tiny enums on [`TextSpec`](super::TextSpec).
 #[derive(Clone, Copy, Default, PartialEq, Eq)]
-#[doc(hidden)] pub struct TextFlags(u16);
+#[doc(hidden)] pub struct TextFlags(u32);
 
 impl TextFlags {
     /// See [`El::wrap_greedy`](crate::El::wrap_greedy).
-    #[doc(hidden)] pub const GREEDY: u16 = 1 << 0;
+    #[doc(hidden)] pub const GREEDY: u32 = 1 << 0;
     /// [`El::selectable`](crate::El::selectable) gave the element its `Cursor::Text`, which an
     /// [`El::selection_enabled`](crate::El::selection_enabled)`(false)` subtree takes back.
-    #[doc(hidden)] pub const SELECTABLE_CURSOR: u16 = 1 << 1;
+    #[doc(hidden)] pub const SELECTABLE_CURSOR: u32 = 1 << 1;
     /// [`El::link_menu`](crate::El::link_menu)`(false)`: suppress Rune's default Open Link / Copy Link
     /// context menu on inline [`Link`](crate::text::Link) spans.
-    #[doc(hidden)] pub const NO_LINK_MENU: u16 = 1 << 2;
+    #[doc(hidden)] pub const NO_LINK_MENU: u32 = 1 << 2;
     /// [`El::caret_blink`](crate::El::caret_blink)`(false)`: keep the caret steady instead of blinking.
-    #[doc(hidden)] pub const NO_CARET_BLINK: u16 = 1 << 3;
+    #[doc(hidden)] pub const NO_CARET_BLINK: u32 = 1 << 3;
     /// See [`El::justify_total_fit`](crate::El::justify_total_fit).
-    #[doc(hidden)] pub const TOTAL_FIT: u16 = 1 << 4;
+    #[doc(hidden)] pub const TOTAL_FIT: u32 = 1 << 4;
     /// Whether `TextSpec::shape_scale` and `TextSpec::shape_key` hold a valid shape key.
-    #[doc(hidden)] pub const SHAPE_KEYED: u16 = 1 << 5;
+    #[doc(hidden)] pub const SHAPE_KEYED: u32 = 1 << 5;
     /// `color` came from [`El::color`](crate::El::color); without it the text takes the
     /// window's foreground ([`Cx::foreground`](crate::Cx::foreground)) when the view sets one.
-    #[doc(hidden)] pub const INKED: u16 = 1 << 6;
+    #[doc(hidden)] pub const INKED: u32 = 1 << 6;
     /// See [`El::wrap_anywhere`](crate::El::wrap_anywhere).
-    #[doc(hidden)] pub const WRAP_ANYWHERE: u16 = 1 << 7;
+    #[doc(hidden)] pub const WRAP_ANYWHERE: u32 = 1 << 7;
+    /// Sibling of [`TextFlags::WRAP_ANYWHERE`]. With `overflow-wrap: anywhere` already breaking
+    /// unbroken tokens, also wrap trailing/hanging spaces onto the next line instead of letting
+    /// them hang past the line edge. See [`El::wrap_trailing_spaces`](crate::El::wrap_trailing_spaces).
+    #[doc(hidden)] pub const WRAP_TRAILING_SPACES: u32 = 1 << 16;
     /// Drawn text lives directly in the sibling [`InputSpec::edit`](crate::el::InputSpec::edit)'s
     /// `text` field rather than a duplicate `TextSpec::content` `String` (plain, non-secure,
     /// un-transformed, non-composing `text_input` only).
-    #[doc(hidden)] pub const INPUT_PLAIN_CONTENT: u16 = 1 << 15;
+    #[doc(hidden)] pub const INPUT_PLAIN_CONTENT: u32 = 1 << 15;
 
     const ELIDE_SHIFT: u32 = 8;
-    const ELIDE_MASK: u16 = 0b11 << Self::ELIDE_SHIFT;
+    const ELIDE_MASK: u32 = 0b11 << Self::ELIDE_SHIFT;
     const CASE_SHIFT: u32 = 10;
-    const CASE_MASK: u16 = 0b11 << Self::CASE_SHIFT;
+    const CASE_MASK: u32 = 0b11 << Self::CASE_SHIFT;
     /// Unused `CASE_MASK` sentinel (`case() == None`) marking that memo sealing eagerly folded
     /// pending `TextCold::isolates` into `content` and `uncopied`.
-    const CASE_SEALED_ISOLATES: u16 = 3 << Self::CASE_SHIFT;
+    const CASE_SEALED_ISOLATES: u32 = 3 << Self::CASE_SHIFT;
     const DIR_SHIFT: u32 = 12;
-    const DIR_MASK: u16 = 0b111 << Self::DIR_SHIFT;
+    const DIR_MASK: u32 = 0b111 << Self::DIR_SHIFT;
 
     #[inline(always)]
-    #[doc(hidden)] pub const fn has(self, bit: u16) -> bool { self.0 & bit != 0 }
+    #[doc(hidden)] pub const fn has(self, bit: u32) -> bool { self.0 & bit != 0 }
 
     #[inline(always)]
-    #[doc(hidden)] pub fn set(&mut self, bit: u16, on: bool) {
+    #[doc(hidden)] pub fn set(&mut self, bit: u32, on: bool) {
         if on { self.0 |= bit; } else { self.0 &= !bit; }
     }
 

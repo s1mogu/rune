@@ -34,7 +34,7 @@ fn style() -> TextStyle {
 #[test]
 fn size_invariants_and_zero_cold_alloc_when_single_column() {
     assert_eq!(std::mem::size_of::<El>(), 160);
-    assert_eq!(std::mem::size_of::<crate::el::TextSpec>(), 112);
+    assert_eq!(std::mem::size_of::<crate::el::TextSpec>(), 120);
     assert!(std::mem::size_of::<Tx>() <= 400);
 
     let default_one = text("plain").text_columns(1, 24.0);

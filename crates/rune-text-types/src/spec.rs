@@ -48,6 +48,9 @@ pub struct TextInput<'a, P> {
     pub style: TextStyle,
     pub shape_key: Option<u64>,
     pub wrap_anywhere: bool,
+    /// Sibling of [`wrap_anywhere`](Self::wrap_anywhere): when a line wraps, also move trailing and
+    /// hanging spaces onto the next line instead of letting them hang past the line edge.
+    pub wrap_trailing_spaces: bool,
     pub pretty: bool,
     pub balance: bool,
     /// Break and space justified lines total-fit (see `justify`), when the text is aligned
@@ -110,6 +113,7 @@ impl<'a, P> TextInput<'a, P> {
             style,
             shape_key: None,
             wrap_anywhere: false,
+            wrap_trailing_spaces: false,
             pretty: false,
             balance: false,
             total_fit: false,

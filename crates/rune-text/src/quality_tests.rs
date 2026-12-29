@@ -587,6 +587,7 @@ fn text_flow_line_span_covers_single_wrapped_multiline_and_blank_lines() {
         style,
         shape_key: None,
         wrap_anywhere: false,
+        wrap_trailing_spaces: false,
         pretty: false,
         total_fit: false,
         redacted: false, masked_display: false, word_break: crate::WordBreak::Normal, text_box_trim: crate::TextBoxTrim::None, text_box_edge: crate::TextBoxEdge::TEXT, balance: false, word_spacing: 0.0, font_width: crate::FontWidth::NORMAL, font_synthesis: crate::FontSynthesis::ALL,

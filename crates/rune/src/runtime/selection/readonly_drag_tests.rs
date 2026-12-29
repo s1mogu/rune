@@ -628,7 +628,7 @@ fn demoted_readonly_input_preserves_drag_selection_false_without_growing_hot_str
     {
         assert_eq!(std::mem::size_of::<El>(), 160);
         assert!(std::mem::size_of::<crate::runtime::Node>() <= 104);
-        assert_eq!(std::mem::size_of::<crate::el::TextSpec>(), 112);
+        assert_eq!(std::mem::size_of::<crate::el::TextSpec>(), 120);
         assert!(std::mem::size_of::<crate::el::TextCold>() <= 96);
     }
     struct DemoState { off: TextEdit, on: TextEdit, allow_drag: bool }

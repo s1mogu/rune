@@ -697,7 +697,7 @@ impl TextSystem {
         let (is_blank, rebind_id) = flags;
         let old_id = if rebind_id { crate::layout::id::of(layout) } else { None };
         let text = if spec.hanging_indent.reads_text() { words } else { "" };
-        line_break::rebreak_rc_at_y_with_gaps(&mut self.engine_scratch, &mut self.layouts, layout, text, &[], crate::CodeBlockLayout::DEFAULT, 0.0, spec.hanging_indent, &[], spec.style.size, scale, max_width, spec.wrap_anywhere, align, f64::from(want_frac), &[]);
+        line_break::rebreak_rc_at_y_with_gaps(&mut self.engine_scratch, &mut self.layouts, layout, text, &[], crate::CodeBlockLayout::DEFAULT, 0.0, spec.hanging_indent, &[], spec.style.size, scale, max_width, spec.wrap_anywhere, spec.wrap_trailing_spaces, align, f64::from(want_frac), &[]);
         let new_id = crate::layout::id::stamp(layout);
         if let Some(old_id) = old_id { self.rebind_incremental_layout_id(old_id, new_id); }
         (if is_blank { layout.height().max(line) } else { layout.height() }, [layout.width(), layout.full_width()])

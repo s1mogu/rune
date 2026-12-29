@@ -94,8 +94,8 @@ fn link_address_accepts_real_urls_and_explicit_href_and_rejects_opaque_or_unsafe
     assert_eq!(link_url(&spec, &real), None);
     assert_eq!(link_address(&spec, &opaque_with_href), None);
 
-    // TextSpec size invariant stays 112 bytes.
-    assert_eq!(std::mem::size_of::<TextSpec>(), 112);
+    // TextSpec size invariant stays 120 bytes.
+    assert_eq!(std::mem::size_of::<TextSpec>(), 120);
 }
 
 #[test]

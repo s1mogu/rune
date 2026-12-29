@@ -802,7 +802,7 @@ pub(super) fn finish_layout_lazy(
         content: lazy_content,
         spans: keyed.and_then(|k| k.spans.clone()).unwrap_or_else(|| if ctx.layout_spans.is_empty() { Rc::from(&[][..]) } else { Rc::from(ctx.layout_spans) }),
         disjoint_spans: ctx.layout_disjoint,
-        style: ctx.spec.style, scale: ctx.scale, wrap_anywhere: ctx.spec.wrap_anywhere, cache_key: ctx.cache_key, style_key: ctx.style_key,
+        style: ctx.spec.style, scale: ctx.scale, wrap_anywhere: ctx.spec.wrap_anywhere, wrap_trailing_spaces: ctx.spec.wrap_trailing_spaces, cache_key: ctx.cache_key, style_key: ctx.style_key,
         forced: ctx.forced, start_flow: ctx.start_flow, element_features: Box::from(ctx.spec.element_features),
         mono_tab_columns: ctx.spec.mono_tab_columns, byte_order: ctx.spec.is_byte_order(), redacted: ctx.spec.redacted, has_fixed_wrap_runs: ctx.has_fixed_wrap_runs, ascii,
         cost_stats: if ctx.has_shaped_blank { (ParagraphLayoutId::next(), 0, 0) } else { (ctx.id, ctx.shaped_bytes, ctx.shaped_count) },

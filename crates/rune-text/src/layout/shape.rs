@@ -701,6 +701,7 @@ impl TextSystem {
                 scale,
                 max_width,
                 spec.wrap_anywhere,
+                spec.wrap_trailing_spaces,
                 pretty,
                 no_wrap,
                 fit.then_some(-justify::BASE_EM * spec.style.size * scale),

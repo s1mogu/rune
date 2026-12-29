@@ -639,7 +639,7 @@ impl TextSystem {
             let wrap_cache = finish_layout_wrap_cache(None, wc_stamp.map(|s| (s, s)), None, wrap_stage);
             Some(Rc::new(Lazy {
                 content: LazyContent::whole(rc_str), spans: spans_rc, disjoint_spans,
-                style: meta.style, scale: pl.scale, wrap_anywhere: meta.wrap_anywhere,
+                style: meta.style, scale: pl.scale, wrap_anywhere: meta.wrap_anywhere, wrap_trailing_spaces: meta.wrap_trailing_spaces,
                 cache_key, style_key, forced: meta.forced, start_flow,
                 element_features: meta.element_features.clone(), mono_tab_columns: meta.mono_tab_columns,
                 byte_order: meta.byte_order, redacted: meta.redacted, has_fixed_wrap_runs: stats.any_fixed_wrap_added, ascii, cost_stats, waiting_stats, wrap_cache,
@@ -677,7 +677,7 @@ impl TextSystem {
             let want_frac = if multi { (y - y.floor()) as f32 } else { 0.0 };
             if multi && (want_frac - p.y_frac).abs() > 1e-5 {
                 let old_id = crate::layout::id::of(&p.layout);
-                line_break::rebreak_rc_at_y_with_gaps(&mut self.engine_scratch, &mut self.layouts, &mut p.layout, &content[ps..pe], &[], crate::CodeBlockLayout::DEFAULT, 0.0, pl.hanging_indent, &[], meta.style.size, pl.scale, pl.max_width, meta.wrap_anywhere, pl.align, f64::from(want_frac), &[]);
+                line_break::rebreak_rc_at_y_with_gaps(&mut self.engine_scratch, &mut self.layouts, &mut p.layout, &content[ps..pe], &[], crate::CodeBlockLayout::DEFAULT, 0.0, pl.hanging_indent, &[], meta.style.size, pl.scale, pl.max_width, meta.wrap_anywhere, meta.wrap_trailing_spaces, pl.align, f64::from(want_frac), &[]);
                 let new_id = crate::layout::id::stamp(&p.layout);
                 if let Some(old_id) = old_id { self.rebind_incremental_layout_id(old_id, new_id); }
                 (p.height, p.widths) = (p.layout.height(), [p.layout.width(), p.layout.full_width()]);

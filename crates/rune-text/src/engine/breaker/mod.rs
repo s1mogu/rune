@@ -201,6 +201,9 @@ pub struct BreakParams<'a> {
     pub first_indent: f32,
     pub hanging_indent: f32,
     pub wrap_anywhere: bool,
+    /// Sibling of [`wrap_anywhere`](Self::wrap_anywhere): when a line wraps, also move trailing and
+    /// hanging spaces onto the next line instead of letting them hang past the line edge.
+    pub wrap_trailing_spaces: bool,
     pub total_fit: Option<(&'a str, TotalFitConfig<'a>)>,
 }
 
@@ -209,7 +212,7 @@ impl Default for BreakParams<'_> {
         Self {
             max_width: None, alignment: Alignment::Start, alignment_options: AlignmentOptions::default(),
             y_frac: 0.0, line_gaps: &[], line_boxes: &[], first_indent: 0.0, hanging_indent: 0.0,
-            wrap_anywhere: false, total_fit: None,
+            wrap_anywhere: false, wrap_trailing_spaces: false, total_fit: None,
         }
     }
 }

@@ -68,6 +68,7 @@ pub(crate) struct Lazy {
     pub(super) style: TextStyle,
     pub(super) scale: f32,
     pub(super) wrap_anywhere: bool,
+    pub(super) wrap_trailing_spaces: bool,
     /// Its layout's entry in the cache, which a fill replaces.
     pub(super) cache_key: u64,
     /// What keys a run's lines when a fill takes it apart (`key_paragraphs`).
@@ -133,6 +134,7 @@ impl Lazy {
             && self.forced == forced
             && self.start_flow == start_flow
             && self.wrap_anywhere == spec.wrap_anywhere
+            && self.wrap_trailing_spaces == spec.wrap_trailing_spaces
             && self.mono_tab_columns == spec.mono_tab_columns
             && self.byte_order == spec.is_byte_order()
             && self.redacted == spec.redacted
@@ -689,7 +691,7 @@ impl TextSystem {
                 reused
             } else {
                 let dir = if lazy.byte_order { TextDir::ByteOrder } else { TextDir::Fixed(p.flow()) };
-                let para_in = TextInput { shape_key: Some(p.key), text_indent: para_indent, hanging_indent: meta.hanging_indent, line_layouts: para_ll, element_features: &lazy.element_features, mono_tab_columns: lazy.mono_tab_columns, wrap_anywhere: lazy.wrap_anywhere, dir, redacted: lazy.redacted, ..TextInput::plain(&words, &spans_scratch, lazy.style) };
+                let para_in = TextInput { shape_key: Some(p.key), text_indent: para_indent, hanging_indent: meta.hanging_indent, line_layouts: para_ll, element_features: &lazy.element_features, mono_tab_columns: lazy.mono_tab_columns, wrap_anywhere: lazy.wrap_anywhere, wrap_trailing_spaces: lazy.wrap_trailing_spaces, dir, redacted: lazy.redacted, ..TextInput::plain(&words, &spans_scratch, lazy.style) };
                 let l = self.layout_input(&para_in, lazy.scale, meta.max_width, meta.align, Keep::Owned);
                 let new_height = l.height();
                 let new_widths = [l.width(), l.full_width()];
@@ -781,7 +783,7 @@ impl TextSystem {
                     let para_indent = if k == 0 { meta.text_indent } else { 0.0 };
                     let words = lazy.content.slice(ps..pe);
                     let para_ll = meta.line_layouts.get(k).map_or(&[][..], std::slice::from_ref);
-                    line_break::rebreak_rc_at_y_with_gaps(&mut self.engine_scratch, &mut self.layouts, &mut p.layout, &words, &[], crate::CodeBlockLayout::DEFAULT, para_indent, meta.hanging_indent, para_ll, lazy.style.size, lazy.scale, meta.max_width, lazy.wrap_anywhere, meta.align, f64::from(want_frac), &[]);
+                    line_break::rebreak_rc_at_y_with_gaps(&mut self.engine_scratch, &mut self.layouts, &mut p.layout, &words, &[], crate::CodeBlockLayout::DEFAULT, para_indent, meta.hanging_indent, para_ll, lazy.style.size, lazy.scale, meta.max_width, lazy.wrap_anywhere, lazy.wrap_trailing_spaces, meta.align, f64::from(want_frac), &[]);
                     let new_id = crate::layout::id::stamp(&p.layout);
                     if let Some(old_id) = old_id { self.rebind_incremental_layout_id(old_id, new_id); }
                     (p.height, p.widths) = (p.layout.height(), [p.layout.width(), p.layout.full_width()]);

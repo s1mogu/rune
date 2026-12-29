@@ -581,7 +581,7 @@ mod tests {
     fn text_rare_tiers_keep_inline_code_and_links_out_of_text_extra() {
         #[cfg(target_pointer_width = "64")]
         {
-            assert_eq!(std::mem::size_of::<TextSpec>(), 112);
+            assert_eq!(std::mem::size_of::<TextSpec>(), 120);
             assert!(std::mem::size_of::<TextCold>() <= 96);
             assert!(std::mem::size_of::<TextRare>() <= 160);
             assert_eq!(std::mem::size_of::<Cold<TextExtra>>(), 8);

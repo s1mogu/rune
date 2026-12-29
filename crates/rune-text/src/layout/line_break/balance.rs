@@ -72,6 +72,7 @@ pub(crate) fn apply_balance(
         scale,
         Some(max_width),
         spec.wrap_anywhere,
+        spec.wrap_trailing_spaces,
         align,
         super::super::justify::alignment(false),
     );
@@ -123,6 +124,7 @@ pub(crate) fn apply_balance(
             first_indent: break_spec.first_indent,
             hanging_indent: break_spec.hanging.uniform().unwrap_or(0.0),
             wrap_anywhere: spec.wrap_anywhere,
+            wrap_trailing_spaces: spec.wrap_trailing_spaces,
             ..EngineBreakParams::default()
         };
         scratch.rebreak_into(target, shaped, &params);

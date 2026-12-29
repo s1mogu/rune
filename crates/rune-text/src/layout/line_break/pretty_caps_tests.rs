@@ -87,7 +87,7 @@ fn find_pretty_width(
         let width = step as f32;
         break_new(
             scratch, &mut target, Arc::clone(shaped), text, &[], CodeBlockLayout::DEFAULT,
-            text_indent, hanging, &[], false, 14.0, 1.0, Some(width), false, false, &[], None,
+            text_indent, hanging, &[], false, 14.0, 1.0, Some(width), false, false, false, &[], None,
             Alignment::Start,
         );
         let found = pretty::with_caps(&target, text, &[], 14.0, 1.0, width, |raw| {
@@ -178,7 +178,7 @@ fn break_pretty_slice_matches_caps_map_across_empty_single_multi_and_indented() 
         for (wrap_anywhere, align) in [(false, Alignment::Start), (true, Alignment::Center)] {
             let spec = BreakSpec::resolve(
                 &shaped, text, &[], CodeBlockLayout::DEFAULT, indent, hanging, &[],
-                14.0, 1.0, Some(width), wrap_anywhere, align, justify::alignment(false),
+                14.0, 1.0, Some(width), wrap_anywhere, false, align, justify::alignment(false),
             );
             let map = CapsMap::from_pretty(raw);
             let (mut got, mut want_none, mut want_some) =
@@ -197,16 +197,16 @@ fn break_pretty_slice_matches_caps_map_across_empty_single_multi_and_indented() 
     let mut got_plain = BrokenParagraph::default();
     break_new(
         &mut scratch, &mut got_plain, Arc::clone(&shaped), single_text, &[], CodeBlockLayout::DEFAULT,
-        0.0, HangingIndent::None, &[], false, 14.0, 1.0, Some(plain_w), false, false, &[], None,
+        0.0, HangingIndent::None, &[], false, 14.0, 1.0, Some(plain_w), false, false, false, &[], None,
         Alignment::Start,
     );
     let _reset = take_line_break_passes();
-    apply_plain_pretty(&mut scratch, &mut got_plain, single_text, 14.0, 1.0, plain_w, false, Alignment::Start);
+    apply_plain_pretty(&mut scratch, &mut got_plain, single_text, 14.0, 1.0, plain_w, false, false, Alignment::Start);
     assert_eq!(take_line_break_passes(), 0, "apply_plain_pretty must not count a block pass");
 
     let spec = BreakSpec::resolve(
         &shaped, single_text, &[], CodeBlockLayout::DEFAULT, 0.0, HangingIndent::None, &[],
-        14.0, 1.0, Some(plain_w), false, Alignment::Start, justify::alignment(false),
+        14.0, 1.0, Some(plain_w), false, false, Alignment::Start, justify::alignment(false),
     );
     let mut want_plain = BrokenParagraph::default();
     spec.break_capped(&mut scratch, &mut want_plain, Arc::clone(&shaped), &CapsMap::from_pretty(&plain_raw), None, 0.0, &[]);
@@ -216,7 +216,7 @@ fn break_pretty_slice_matches_caps_map_across_empty_single_multi_and_indented() 
     let mut got_new = BrokenParagraph::default();
     break_new(
         &mut scratch, &mut got_new, Arc::clone(&shaped), single_text, &[], CodeBlockLayout::DEFAULT,
-        0.0, HangingIndent::None, &[], false, 14.0, 1.0, Some(plain_w), false, true, &[], None,
+        0.0, HangingIndent::None, &[], false, 14.0, 1.0, Some(plain_w), false, false, true, &[], None,
         Alignment::Start,
     );
     assert_eq!(take_line_break_passes(), 0, "plain pretty break_new must not count a block pass");
@@ -227,12 +227,12 @@ fn break_pretty_slice_matches_caps_map_across_empty_single_multi_and_indented() 
     let (mut got_multi, mut want_multi) = (BrokenParagraph::default(), BrokenParagraph::default());
     break_new(
         &mut scratch, &mut got_multi, Arc::clone(&multi_shaped), multi_text, &[], CodeBlockLayout::DEFAULT,
-        0.0, HangingIndent::None, &[], false, 14.0, 1.0, Some(multi_w), false, true, &[], None,
+        0.0, HangingIndent::None, &[], false, 14.0, 1.0, Some(multi_w), false, false, true, &[], None,
         Alignment::Start,
     );
     let multi_spec = BreakSpec::resolve(
         &multi_shaped, multi_text, &[], CodeBlockLayout::DEFAULT, 0.0, HangingIndent::None, &[],
-        14.0, 1.0, Some(multi_w), false, Alignment::Start, justify::alignment(false),
+        14.0, 1.0, Some(multi_w), false, false, Alignment::Start, justify::alignment(false),
     );
     multi_spec.break_capped(&mut scratch, &mut want_multi, multi_shaped, &CapsMap::from_pretty(&multi_raw), None, 0.0, &[]);
     assert_broken_bits_eq(&got_multi, &want_multi, "multi-paragraph pretty break_new vs CapsMap");
@@ -243,13 +243,13 @@ fn break_pretty_slice_matches_caps_map_across_empty_single_multi_and_indented() 
     let _reset = take_line_break_passes();
     break_new(
         &mut scratch, &mut got_ind, Arc::clone(&shaped), single_text, &[], CodeBlockLayout::DEFAULT,
-        16.0, hanging, &[], false, 14.0, 1.0, Some(ind_w), false, true, &[], None,
+        16.0, hanging, &[], false, 14.0, 1.0, Some(ind_w), false, false, true, &[], None,
         Alignment::Start,
     );
     assert_eq!(take_line_break_passes(), 2, "indented non-pill pretty rebreak must count 2 passes");
     let ind_spec = BreakSpec::resolve(
         &shaped, single_text, &[], CodeBlockLayout::DEFAULT, 16.0, hanging, &[],
-        14.0, 1.0, Some(ind_w), false, Alignment::Start, justify::alignment(false),
+        14.0, 1.0, Some(ind_w), false, false, Alignment::Start, justify::alignment(false),
     );
     let mut want_ind = BrokenParagraph::default();
     ind_spec.break_capped(&mut scratch, &mut want_ind, Arc::clone(&shaped), &CapsMap::from_pretty(&ind_raw), None, 0.0, &[]);
@@ -258,7 +258,7 @@ fn break_pretty_slice_matches_caps_map_across_empty_single_multi_and_indented() 
     let _reset = take_line_break_passes();
     break_new(
         &mut scratch, &mut got_ind, Arc::clone(&shaped), single_text, &[], CodeBlockLayout::DEFAULT,
-        16.0, hanging, &[], false, 14.0, 1.0, Some(10_000.0), false, true, &[], None,
+        16.0, hanging, &[], false, 14.0, 1.0, Some(10_000.0), false, false, true, &[], None,
         Alignment::Start,
     );
     assert_eq!(take_line_break_passes(), 1, "single-line indented pretty must count 1 pass");
@@ -301,7 +301,7 @@ fn plan_total_fit_vec_matches_plan_total_fit_and_break_fit_slice_matches_caps_ma
     ];
     let spec = BreakSpec::resolve(
         &shaped, prose, &[], CodeBlockLayout::DEFAULT, 16.0, HangingIndent::Points(12.0), &layouts,
-        14.0, 1.0, Some(280.0), false, Alignment::Justify, justify::alignment(true),
+        14.0, 1.0, Some(280.0), false, false, Alignment::Justify, justify::alignment(true),
     );
     let is_rtl = shaped.base_level.is_rtl();
     let plan = justify::plan(&shaped, prose, &no_wrap, base, |para, first| {
@@ -313,7 +313,7 @@ fn plan_total_fit_vec_matches_plan_total_fit_and_break_fit_slice_matches_caps_ma
     let _reset = take_line_break_passes();
     break_new(
         &mut scratch, &mut got, Arc::clone(&shaped), prose, &[], CodeBlockLayout::DEFAULT,
-        16.0, HangingIndent::Points(12.0), &layouts, false, 14.0, 1.0, Some(280.0), false, false,
+        16.0, HangingIndent::Points(12.0), &layouts, false, 14.0, 1.0, Some(280.0), false, false, false,
         &no_wrap, Some(base), Alignment::Justify,
     );
     assert_eq!(take_line_break_passes(), 1, "non-pill total-fit break_new must count 1 pass");

@@ -65,7 +65,7 @@ fn hot_struct_sizes_and_default_zero_alloc() {
     {
         assert_eq!(std::mem::size_of::<El>(), 160);
         assert!(std::mem::size_of::<crate::el::ElCold>() <= 160);
-        assert_eq!(std::mem::size_of::<crate::el::TextSpec>(), 112);
+        assert_eq!(std::mem::size_of::<crate::el::TextSpec>(), 120);
         assert_eq!(std::mem::size_of::<crate::el::TextCold>(), 80);
     }
 

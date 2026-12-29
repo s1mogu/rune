@@ -760,3 +760,7 @@ mod align_fast_tests;
 #[cfg(test)]
 #[path = "isolate_tests.rs"]
 mod isolate_tests;
+
+#[cfg(test)]
+#[path = "trailing_space_tests.rs"]
+mod trailing_space_tests;

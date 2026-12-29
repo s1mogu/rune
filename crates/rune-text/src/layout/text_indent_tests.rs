@@ -29,6 +29,7 @@ fn spec<'a>(content: &'a str, text_indent: f32, dir: TextDir, pretty: bool, by_p
         style: body(),
         shape_key: None,
         wrap_anywhere: false,
+        wrap_trailing_spaces: false,
         pretty,
         total_fit: false,
         redacted: false,

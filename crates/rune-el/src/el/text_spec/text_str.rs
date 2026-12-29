@@ -1,7 +1,7 @@
 //! Zero-allocation string storage ([`TextStr`]) for `TextSpec::content`.
 //!
 //! Matches `String`'s stack size (`24` bytes on 64-bit, `12` bytes on 32-bit/`wasm32`), keeping
-//! `TextSpec` at its locked 112-byte size while eliminating per-build heap allocations for
+//! `TextSpec` at its locked 120-byte size while eliminating per-build heap allocations for
 //! `'static` slices, shared `Rc<str>` handles, and short inline strings.
 
 use std::borrow::{Borrow, Cow};

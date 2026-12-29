@@ -73,7 +73,7 @@ fn layout_boxes(
         span_styles: &[], element_features: &[], mono_tab_columns: crate::DEFAULT_MONO_TAB_COLUMNS,
         line_height_mode: crate::LineHeightMode::Relative, text_indent: 0.0,
         hanging_indent: crate::HangingIndent::None, line_layouts: &[], style, shape_key: None,
-        wrap_anywhere: false, pretty: false, total_fit: false, redacted: false,
+        wrap_anywhere: false, wrap_trailing_spaces: false, pretty: false, total_fit: false, redacted: false,
         masked_display: false, word_break: crate::WordBreak::Normal, text_box_trim: crate::TextBoxTrim::None, text_box_edge: crate::TextBoxEdge::TEXT, balance: false, word_spacing: 0.0, font_width: crate::FontWidth::NORMAL, font_synthesis: crate::FontSynthesis::ALL, by_line: false, by_paragraph: false, dir, language: None,
     };
     ts.layout_for_spec(&input, scale, max_width, Alignment::Start)

@@ -600,6 +600,7 @@ impl TextSystem {
             alignment: align,
             alignment_options: justify::alignment(false),
             wrap_anywhere: spec.wrap_anywhere,
+            wrap_trailing_spaces: spec.wrap_trailing_spaces,
             ..EngineBreakParams::default()
         };
         self.engine_scratch.rebreak_into(layout, shaped, &params);
@@ -637,6 +638,7 @@ impl TextSystem {
                 scale,
                 width,
                 spec.wrap_anywhere,
+                spec.wrap_trailing_spaces,
                 align,
             );
         }

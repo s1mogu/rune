@@ -257,7 +257,7 @@ fn pooled_and_gated_fixup_matches_cold_and_ungated_across_modes() {
                         let _reset = take_line_break_passes();
                         break_new(
                             es, out, Arc::clone(&cur), text, &[], CodeBlockLayout::DEFAULT, 0.0,
-                            HangingIndent::None, &[], true, 14.0, 1.0, max_w, wrap, pretty, &[], fit, align,
+                            HangingIndent::None, &[], true, 14.0, 1.0, max_w, wrap, false, pretty, &[], fit, align,
                         );
                         take_line_break_passes()
                     };
@@ -283,7 +283,7 @@ fn pooled_and_gated_fixup_matches_cold_and_ungated_across_modes() {
                 if let Some(width) = max_w {
                     let spec = BreakSpec::resolve(
                         &shaped, text, &[], CodeBlockLayout::DEFAULT, 0.0, HangingIndent::None, &[],
-                        14.0, 1.0, Some(width), wrap, Alignment::Start, justify::alignment(false),
+                        14.0, 1.0, Some(width), wrap, false, Alignment::Start, justify::alignment(false),
                     );
                     let (mut gated, mut ungated) = (LineBreakFixupScratch::default(), LineBreakFixupScratch::default());
                     for (ord, b) in shaped.inline_boxes.iter().enumerate() {
@@ -313,7 +313,7 @@ fn pooled_and_gated_fixup_matches_cold_and_ungated_across_modes() {
     let shaped = shape_case(&mut ts, pill_text, &pill_only, &[], &[], TextDir::Fixed(Flow::Ltr), false);
     let spec = BreakSpec::resolve(
         &shaped, pill_text, &[], CodeBlockLayout::DEFAULT, 0.0, HangingIndent::None, &[],
-        14.0, 1.0, Some(160.0), false, Alignment::Start, justify::alignment(false),
+        14.0, 1.0, Some(160.0), false, false, Alignment::Start, justify::alignment(false),
     );
     let seed = [((0_usize, 0_usize), 84.0_f32)];
     release_fixup_scratch();
@@ -329,7 +329,7 @@ fn pooled_and_gated_fixup_matches_cold_and_ungated_across_modes() {
     let mut out = BrokenParagraph::default();
     break_new(
         &mut es, &mut out, plain, "plain text without boxes", &[], CodeBlockLayout::DEFAULT,
-        12.0, HangingIndent::None, &[], true, 14.0, 1.0, Some(80.0), false, false, &[], None, Alignment::Start,
+        12.0, HangingIndent::None, &[], true, 14.0, 1.0, Some(80.0), false, false, false, &[], None, Alignment::Start,
     );
     assert_eq!(take_line_break_passes(), 1);
     assert!(pooled_stats().is_none());

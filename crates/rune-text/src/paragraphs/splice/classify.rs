@@ -722,6 +722,7 @@ pub(super) fn finish_spliced_lazy(
             style: ctx.spec.style,
             scale: ctx.scale,
             wrap_anywhere: ctx.spec.wrap_anywhere,
+            wrap_trailing_spaces: ctx.spec.wrap_trailing_spaces,
             cache_key: ctx.cache_key,
             style_key: ctx.style_key,
             forced: ctx.forced,

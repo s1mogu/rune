@@ -41,8 +41,8 @@ pub enum RevealUnit {
     Grapheme = 1,
 }
 
-/// A text element's record. Hot fields stay inline (112 bytes on 64-bit, so `Rc<TextSpec>` fits
-/// in two 64-byte cache lines); the 88-byte `TextStyle` is shared through an interned `StyleRef`
+/// A text element's record. Hot fields stay inline (120 bytes on 64-bit); the 88-byte `TextStyle`
+/// is shared through an interned `StyleRef`
 /// (accessible as `spec.style` via `Deref`), and rarely set extras (links, rings, pills, copy
 /// rules, authored `source`, live text) wait behind `cold`, allocated on the first write.
 #[derive(Clone)]
@@ -62,8 +62,8 @@ pub struct TextSpec {
     pub reveal: f32,
     /// Wrapped lines shown before "…" ends the last (see [`El::max_lines`](crate::El::max_lines)); 0 for all.
     #[doc(hidden)] pub max_lines: u32,
-    /// Packed internal booleans and small enums (`elide`, `case`, `dir`), keeping `TextSpec` at
-    /// 112 bytes without allocating `TextCold` on plain text.
+    /// Packed internal booleans and small enums (`elide`, `case`, `dir`), kept inline without
+    /// allocating `TextCold` on plain text.
     #[doc(hidden)] pub flags: TextFlags,
     pub align: Align,
     /// Wrap at the element's width (its height follows the text).
@@ -95,9 +95,9 @@ impl std::ops::Deref for TextSpec {
 }
 
 // Every text carries one of these: a field few texts set goes in `TextCold`, not here.
-// 112 bytes on 64-bit so `Rc<TextSpec>` (+16-byte header) fits cleanly in two 64-byte cache lines.
+// 120 bytes on 64-bit (TextFlags widened u16→u32 for the wrap_trailing_spaces sibling bit).
 #[cfg(target_pointer_width = "64")]
-const _: () = assert!(std::mem::size_of::<TextSpec>() == 112);
+const _: () = assert!(std::mem::size_of::<TextSpec>() == 120);
 #[cfg(any(target_pointer_width = "64", target_pointer_width = "32"))]
 const _: () = assert!(std::mem::size_of::<TextCold>() <= 96);
 #[cfg(target_pointer_width = "64")]
@@ -200,6 +200,11 @@ impl TextSpec {
     #[doc(hidden)] pub const fn wrap_anywhere(&self) -> bool { self.flags.has(TextFlags::WRAP_ANYWHERE) }
     #[inline(always)]
     #[doc(hidden)] pub fn set_wrap_anywhere(&mut self, on: bool) { self.flags.set(TextFlags::WRAP_ANYWHERE, on); }
+
+    #[inline(always)]
+    #[doc(hidden)] pub const fn wrap_trailing_spaces(&self) -> bool { self.flags.has(TextFlags::WRAP_TRAILING_SPACES) }
+    #[inline(always)]
+    #[doc(hidden)] pub fn set_wrap_trailing_spaces(&mut self, on: bool) { self.flags.set(TextFlags::WRAP_TRAILING_SPACES, on); }
 
     #[inline(always)]
     #[doc(hidden)] pub const fn elide(&self) -> Elide { self.flags.elide() }
@@ -492,6 +497,7 @@ impl TextSpec {
         let mut out = crate::text::TextInput {
             shape_key,
             wrap_anywhere: self.wrap_anywhere(),
+            wrap_trailing_spaces: self.wrap_trailing_spaces(),
             pretty: self.pretty(),
             balance: !input && self.balance(),
             total_fit: self.total_fit(),

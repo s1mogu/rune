@@ -19,7 +19,7 @@ fn text_str_shared_spans_and_text_spec_sizes_stay_locked() {
     {
         assert_eq!(std::mem::size_of::<TextStr>(), 24);
         assert_eq!(std::mem::size_of::<SharedSpans>(), 24);
-        assert_eq!(std::mem::size_of::<TextSpec>(), 112);
+        assert_eq!(std::mem::size_of::<TextSpec>(), 120);
     }
     #[cfg(target_pointer_width = "32")]
     {
@@ -366,7 +366,7 @@ fn shared_spans_preserves_span_proof_and_resets_on_mutation() {
     #[cfg(target_pointer_width = "64")]
     {
         assert_eq!(std::mem::size_of::<SharedSpans>(), 24);
-        assert_eq!(std::mem::size_of::<TextSpec>(), 112);
+        assert_eq!(std::mem::size_of::<TextSpec>(), 120);
         assert_eq!(std::mem::size_of::<El>(), 160);
     }
     #[cfg(target_pointer_width = "32")]

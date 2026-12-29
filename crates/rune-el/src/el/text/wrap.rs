@@ -221,6 +221,25 @@ impl El {
         self
     }
 
+    /// Sibling of [`El::wrap_anywhere`]: once a line is allowed to wrap, also move trailing and
+    /// hanging spaces onto the next line instead of letting them hang past the line edge. CSS keeps
+    /// trailing whitespace hanging (the default); this opts into wrapping it, which single-line
+    /// prose editors usually want. It does not enable wrapping by itself — pair it with
+    /// [`El::wrap`] or [`El::wrap_anywhere`]. Only affects text elements.
+    #[cfg_attr(debug_assertions, track_caller)]
+    pub fn wrap_trailing_spaces(mut self) -> Self {
+        if let Some(t) = &mut self.text {
+            t.set_wrap_trailing_spaces(true);
+        } else {
+            #[cfg(debug_assertions)]
+            crate::tooling::perf_warn::text_wrap_ignored(
+                ".wrap_trailing_spaces()",
+                std::panic::Location::caller(),
+            );
+        }
+        self
+    }
+
     /// Prevent soft line breaks strictly inside UTF-8 byte `range` of a wrapped [`text`],
     /// [`rich`], or [`text_input`] element, matching CSS `white-space: nowrap` on an inline span
     /// without mutating the string (unlike inserting U+00A0 non-breaking spaces, copied text and

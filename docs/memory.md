@@ -11,7 +11,7 @@ Detailed per-subsystem invariants referenced from `AGENTS.md`. Verify the sectio
   - `LayoutStyle` (`CompactStyle`) `== 48 B` (`crates/rune-layout/src/style/mod.rs`)
   - `CompactCache == 56 B` (`crates/rune-layout/src/cache/mod.rs`), `BoxLayout == 32 B` and `SlotMeta == 8 B` (`crates/rune-layout/src/store/slot.rs`)
   - `NodeCold <= 160 B` (`crates/rune/src/runtime/types/node_cold.rs`)
-  - `TextSpec == 112 B` and `TextCold <= 96 B` (`crates/rune/src/el/text_spec.rs`)
+  - `TextSpec == 120 B` and `TextCold <= 96 B` (`crates/rune/src/el/text_spec.rs`)
   - `Entry<Rc<Layout<Ink>>> == 32 B` (`crates/rune-text/src/layout/cache.rs`)
   - `Glyph <= 40 B` (`crates/rune-text/src/atlas/glyph_cache.rs`)
   - `AtlasGlyph <= 16 B` (`crates/rune-text/src/atlas.rs`)

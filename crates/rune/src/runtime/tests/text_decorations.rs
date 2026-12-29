@@ -44,7 +44,7 @@ fn render_cpu<S: 'static>(rt: &Runtime<S>, w: u32, h: u32) -> Vec<u8> {
 fn size_invariants_preserved_for_styled_decorations() {
     assert_eq!(std::mem::size_of::<El>(), 160);
     assert!(std::mem::size_of::<Tx>() <= 400, "Tx grew to {}", std::mem::size_of::<Tx>());
-    assert_eq!(std::mem::size_of::<TextSpec>(), 112);
+    assert_eq!(std::mem::size_of::<TextSpec>(), 120);
     assert!(std::mem::size_of::<TextCold>() <= 96);
 }
 

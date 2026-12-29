@@ -1,7 +1,7 @@
 //! Zero-copy span-slice storage ([`SharedSpans`]) for `TextSpec::spans`.
 //!
 //! Matches `Vec<Span>`'s stack size (`24` bytes on 64-bit, `12` bytes on 32-bit/`wasm32`),
-//! keeping `TextSpec` at its locked 112-byte size while:
+//! keeping `TextSpec` at its locked 120-byte size while:
 //! - embedding a 1-byte [`SpanProof`] inside the enum's existing tag padding so certified
 //!   streaming spans never drop their proof across view builds, and
 //! - storing compact 24-byte paint-only [`ColorSpan`] slices (`-73.9%` vs 92-byte [`Span`])

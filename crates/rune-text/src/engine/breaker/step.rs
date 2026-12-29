@@ -498,8 +498,9 @@ fn break_into_vecs_dyn(
                                 }
                             }
                             let next_x = x + c.advance;
+                            // CSS hanging whitespace: hang spaces unless wrap_trailing_spaces moves them to the next line.
                             let hangs_full = matches!(ws, Whitespace::Space | Whitespace::Tab | Whitespace::IdeographicSpace | Whitespace::OtherSpaceSeparator);
-                            if next_x <= avail || hangs_full || !has_break {
+                            if next_x <= avail || (hangs_full && !params.wrap_trailing_spaces) || !has_break {
                                 x = next_x; flags |= BC_HAS_CONTENT;
                                 if need_box { cur.add_span_box(shaped, style_idx); cur.last_style_idx = style_idx; need_box = false; }
                                 if ws.is_space_or_nbsp() { num_ws += 1; }
@@ -584,8 +585,9 @@ fn break_into_vecs_dyn(
                     }
 
                     let next_x = cur.x + shaped.atom_raw_advance(ci, atom_end);
+                    // CSS hanging whitespace: hang spaces unless wrap_trailing_spaces moves them to the next line.
                     let hangs_full = matches!(ws, Whitespace::Space | Whitespace::Tab | Whitespace::IdeographicSpace | Whitespace::OtherSpaceSeparator);
-                    if next_x <= avail || hangs_full {
+                    if next_x <= avail || (hangs_full && !params.wrap_trailing_spaces) {
                         cur.x = next_x; cur.flags |= BC_HAS_CONTENT;
                         if style_idx != cur.last_style_idx { cur.add_span_box(shaped, style_idx); cur.last_style_idx = style_idx; }
                         if ws.is_space_or_nbsp() { cur.num_word_separators += 1; }
@@ -757,8 +759,9 @@ pub(super) fn break_range_until_converged(
             }
 
             let next_x = cur.x + shaped.atom_raw_advance(ci, atom_end);
+            // CSS hanging whitespace: hang spaces unless wrap_trailing_spaces moves them to the next line.
             let hangs_full = matches!(ws, Whitespace::Space | Whitespace::Tab | Whitespace::IdeographicSpace | Whitespace::OtherSpaceSeparator);
-            if next_x <= avail || hangs_full {
+            if next_x <= avail || (hangs_full && !params.wrap_trailing_spaces) {
                 cur.x = next_x; cur.flags |= BC_HAS_CONTENT;
                 if style_idx != cur.last_style_idx { cur.add_span_box(shaped, style_idx); cur.last_style_idx = style_idx; }
                 if ws.is_space_or_nbsp() { cur.num_word_separators += 1; }

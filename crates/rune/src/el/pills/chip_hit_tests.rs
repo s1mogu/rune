@@ -11,7 +11,7 @@ fn image(w: u32, h: u32) -> crate::Pixels {
 fn pill_with_image_and_link_hit_tests_leading_image_and_recolors_chip_on_hover() {
     assert_eq!(std::mem::size_of::<El>(), 160);
     assert!(std::mem::size_of::<crate::Tx>() <= 400);
-    assert_eq!(std::mem::size_of::<crate::el::TextSpec>(), 112);
+    assert_eq!(std::mem::size_of::<crate::el::TextSpec>(), 120);
 
     const BORDER: crate::Color = crate::Color { r: 0.2, g: 0.5, b: 0.9, a: 1.0 };
     const BG: crate::Color = crate::Color { r: 0.2, g: 0.5, b: 0.9, a: 0.25 };

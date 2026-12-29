@@ -283,6 +283,7 @@ impl TextSystem {
                 || lz.style != spec.style
                 || lz.scale.to_bits() != scale.to_bits()
                 || lz.wrap_anywhere != spec.wrap_anywhere
+                || lz.wrap_trailing_spaces != spec.wrap_trailing_spaces
                 || lz.mono_tab_columns != spec.mono_tab_columns
                 || lz.byte_order != spec.is_byte_order()
                 || &*lz.element_features != spec.element_features
@@ -536,6 +537,7 @@ impl TextSystem {
                     line_height_mode: spec.line_height_mode,
                     word_break: spec.word_break, word_spacing: spec.word_spacing, font_width: spec.font_width, font_synthesis: spec.font_synthesis,
                     wrap_anywhere: spec.wrap_anywhere,
+                    wrap_trailing_spaces: spec.wrap_trailing_spaces,
                     pretty: para_pretty,
                     dir: para_dir, language: spec.language,
                     redacted: spec.redacted,
@@ -551,7 +553,7 @@ impl TextSystem {
             }
             epoch_before = self.shaped_epoch;
         }
-        self.reflow_after_dirty(pl, dirty_indices[0], primary, spec.hanging_indent, spec.style, scale, max_width, spec.wrap_anywhere, align, |a, b| Cow::Borrowed(&spec.content[a..b]));
+        self.reflow_after_dirty(pl, dirty_indices[0], primary, spec.hanging_indent, spec.style, scale, max_width, spec.wrap_anywhere, spec.wrap_trailing_spaces, align, |a, b| Cow::Borrowed(&spec.content[a..b]));
         Lazy::roll_shaped_epoch(&pl.lazy, self.shaped_epoch);
         (pl.disjoint_spans, pl.span_proof) = (want_disjoint, want_proof);
         let (cost, sb, sc, extra_bytes) = pl.cache_cost_parts();
@@ -583,7 +585,7 @@ impl TextSystem {
         p.refresh_visual_lines();
     }
 
-    fn reflow_after_dirty<'a>(&mut self, pl: &mut ParagraphLayout, first: usize, primary: PrimaryFace, hanging_indent: HangingIndent, style: TextStyle, scale: f32, max_width: Option<f32>, wrap_anywhere: bool, align: Alignment, slice: impl Fn(usize, usize) -> Cow<'a, str>) {
+    fn reflow_after_dirty<'a>(&mut self, pl: &mut ParagraphLayout, first: usize, primary: PrimaryFace, hanging_indent: HangingIndent, style: TextStyle, scale: f32, max_width: Option<f32>, wrap_anywhere: bool, wrap_trailing_spaces: bool, align: Alignment, slice: impl Fn(usize, usize) -> Cow<'a, str>) {
         let (line, waiting_line_h) = (style.line_px() * scale, pl.lazy.as_deref().map(|l| l.ascii.height));
         let advance_y = |acc: f64, p: &Paragraph| lazy::advance_paragraph_y(acc, p, waiting_line_h);
         let mut y = if first == 0 { 0.0f64 } else if pl.keyed.as_ref().is_some_and(|k| k.exact_int_y) { f64::from(pl.paragraph(first).expect("first < len").y) } else { pl.paragraphs[..first].iter().fold(0.0f64, advance_y) };
@@ -595,7 +597,7 @@ impl TextSystem {
             if multi && (want_frac - p.y_frac).abs() > 1e-5 {
                 let (old_id, (ps, pe)) = (crate::layout::id::of(&p.layout), p.apply_byte_shift_and_get(0));
                 let words = if hanging_indent.reads_text() { slice(ps, pe) } else { Cow::Borrowed("") };
-                line_break::rebreak_rc_at_y_with_gaps(&mut self.engine_scratch, &mut self.layouts, &mut p.layout, &words, &[], crate::CodeBlockLayout::DEFAULT, 0.0, hanging_indent, &[], style.size, scale, max_width, wrap_anywhere, align, f64::from(want_frac), &[]);
+                line_break::rebreak_rc_at_y_with_gaps(&mut self.engine_scratch, &mut self.layouts, &mut p.layout, &words, &[], crate::CodeBlockLayout::DEFAULT, 0.0, hanging_indent, &[], style.size, scale, max_width, wrap_anywhere, wrap_trailing_spaces, align, f64::from(want_frac), &[]);
                 let new_id = crate::layout::id::stamp(&p.layout);
                 if let Some(old_id) = old_id { self.rebind_incremental_layout_id(old_id, new_id); }
                 (p.height, p.widths) = (if p.is_blank() { p.layout.height().max(line) } else { p.layout.height() }, [p.layout.width(), p.layout.full_width()]);
@@ -648,7 +650,7 @@ impl TextSystem {
         let Some(lz) = laid.lazy.clone() else { return (false, false) };
         if laid.scale.to_bits() != lz.scale.to_bits() { return (false, false); }
         let check_dir = if lz.byte_order { TextDir::ByteOrder } else { TextDir::Fixed(lz.start_flow) };
-        let check_spec = TextInput { wrap_anywhere: lz.wrap_anywhere, element_features: &lz.element_features, mono_tab_columns: lz.mono_tab_columns, dir: check_dir, redacted: lz.redacted, ..TextInput::plain("", &[], lz.style) };
+        let check_spec = TextInput { wrap_anywhere: lz.wrap_anywhere, wrap_trailing_spaces: lz.wrap_trailing_spaces, element_features: &lz.element_features, mono_tab_columns: lz.mono_tab_columns, dir: check_dir, redacted: lz.redacted, ..TextInput::plain("", &[], lz.style) };
         let primary = match verified_primary {
             Some(pf) => pf,
             None => match self.can_retain_across_fallback(laid, &check_spec, lz.scale) { Some(pf) => pf, None => return (false, false) },
@@ -699,7 +701,7 @@ impl TextSystem {
             let paras = Rc::make_mut(&mut pl.paragraphs);
             for i in poison_indices { paras[i].key ^= FALLBACK_POISON_MASK; }
         }
-        self.reflow_after_dirty(&mut pl, dirty_indices[0], primary, hi, lz.style, lz.scale, max_width, lz.wrap_anywhere, align, |a, b| lz.content.slice(a..b));
+        self.reflow_after_dirty(&mut pl, dirty_indices[0], primary, hi, lz.style, lz.scale, max_width, lz.wrap_anywhere, lz.wrap_trailing_spaces, align, |a, b| lz.content.slice(a..b));
         drop(lz);
         Lazy::roll_shaped_epoch(&pl.lazy, self.shaped_epoch);
         *laid = Rc::new(pl);

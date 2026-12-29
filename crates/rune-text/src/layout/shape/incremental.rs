@@ -325,6 +325,7 @@ pub(super) fn build_incremental_break_params(
         first_indent,
         hanging_indent: hanging.uniform().unwrap_or(0.0),
         wrap_anywhere: spec.wrap_anywhere,
+        wrap_trailing_spaces: spec.wrap_trailing_spaces,
         ..EngineBreakParams::default()
     })
 }
@@ -636,7 +637,7 @@ impl TextSystem {
             line_break::break_new(
                 &mut self.engine_scratch, target, Arc::clone(&s1.shaped), text, spec.blocks,
                 spec.code_block, spec.text_indent, spec.hanging_indent, spec.line_layouts, false,
-                spec.style.size, scale, max_width, spec.wrap_anywhere, false, &[], None, align,
+                spec.style.size, scale, max_width, spec.wrap_anywhere, spec.wrap_trailing_spaces, false, &[], None, align,
             );
             max_width.filter(|w| w.is_finite() && *w >= 0.0).map(|_| scan_broken_top2(target))
         };
